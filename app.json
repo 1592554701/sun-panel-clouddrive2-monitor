@@ -1,0 +1,72 @@
+{
+  "appJsonVersion": "1.1",
+  "author": "nixx",
+  "version": "1.0.0",
+  "entry": "main.js",
+  "icon": "icon.png",
+  "debug": false,
+  "appInfo": {
+    "appName": "CloudDrive2 Monitor",
+    "description": "$t:ABOUT",
+    "networkDescription": "$t:NETWORK"
+  },
+  "locales": {
+    "zh-CN": "zh-CN.json",
+    "en-US": "en-US.json"
+  },
+  "defaultLocale": "en-US",
+  "permissions": [
+    "network",
+    "dataNode"
+  ],
+  "networkDomains": [
+    "localhost"
+  ],
+  "dataNodes": {
+    "summary": {
+      "scope": "user",
+      "isPublic": true
+    },
+    "credentials": {
+      "scope": "user",
+      "isPublic": false
+    }
+  },
+  "microAppId": "nixx-cd2-monitor",
+  "apiVersion": "1.0.19",
+  "components": {
+    "pages": {
+      "cd2-settings": {
+        "headerTextColor": "#000000",
+        "headerTextColorDark": "#ffffff",
+        "background": "#ffffff",
+        "backgroundDark": "#112136"
+      },
+      "cd2-detail": {
+        "type": "main",
+        "headerTextColor": "#000000",
+        "headerTextColorDark": "#ffffff",
+        "background": "#ffffff",
+        "backgroundDark": "#112136"
+      }
+    },
+    "widgets": {
+      "cd2-monitor": {
+        "background": "transparent",
+        "backgroundDark": "transparent",
+        "configComponentName": "cd2-settings",
+        "size": [
+          "2x2",
+          "2x1",
+          "1x1",
+          "2x4",
+          "4x4",
+          "1xfull",
+          "1x2"
+        ],
+        "widgetName": "CloudDrive2 Monitor",
+        "widgetDescription": "$t:WIDGET"
+      }
+    }
+  }
+}
