@@ -1,10 +1,10 @@
-# CloudDrive2 Monitor 1.0.0
+# CloudDrive2 Monitor 1.0.1
 
 Sun-Panel V2 第三方微应用。通过面板网络 API 连接用户自己的 CloudDrive2，无需额外容器。
 
 ![卡片预览](docs/screenshots/cards.png)
 
-[下载安装包](packages/nixx-cd2-monitor-1.0.0.zip) · [反馈问题](https://github.com/1592554701/sun-panel-clouddrive2-monitor/issues)
+[下载安装包](packages/nixx-cd2-monitor-1.0.1.zip) · [反馈问题](https://github.com/1592554701/sun-panel-clouddrive2-monitor/issues)
 
 仅提供通用版。已有更高版本的测试实例请勿直接覆盖。截图使用模拟数据，反馈时请移除令牌、地址和文件路径。
 
@@ -21,3 +21,9 @@ Sun-Panel V2 第三方微应用。通过面板网络 API 连接用户自己的 C
 
 ## 源码
 Node.js 22/24，依次执行 npm ci、npm test、npm run lint、npm run pack。构建产物位于 packages。模板基于 Sun-Panel/microapp-hello-world，SDK 1.0.19。语言文件保留末尾分号且不附加换行。接口参考 https://www.clouddrive2.com/api/clouddrive.proto 。qa-local.js 仅用于模拟预览。
+
+# 1.0.1
+
+详情页每秒采样，保留瞬时值并显示近 5 秒采样均速和峰值。CPU 保留两位小数。首页支持 1–60 秒刷新，取消空闲降频。新卡片默认 2 秒，旧卡片保留已保存间隔。
+
+仅页面可见时自动采样。均速为近 5 秒有效样本的算术平均值。短于采样间隔的活动仍可能漏采。

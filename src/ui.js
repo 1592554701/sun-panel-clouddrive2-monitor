@@ -33,6 +33,7 @@ export function graph(h){
     return svg`${!j&&h.length>1&&!h.some(x=>x.gap)?svg`<path d="${line}V100H0Z" fill="url(#area)"/>`:''}<path d="${line}" stroke="${palette[j]}" stroke-width="2" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke"/>`;
   })}</svg>`;
 }
+import {pollSeconds} from './monitor.js';
 export const live=Base=>class extends Base{
   static properties={spCtx:{attribute:false},v:{state:true},error:{state:true},m:{state:true},clouds:{state:true},count:{state:true},system:{state:true},faults:{state:true},busy:{state:true}};
   constructor(){super();this.history=[];this.faults={};this.cfg={};this.generation=0;this.timeline=[];this.events=[];this.watch={};}
@@ -48,7 +49,7 @@ export const live=Base=>class extends Base{
     if(this.busy||!this.isConnected)return;
     if(this.timer!=null)this.spCtx.api.timer.clearTimeout(this.timer);
     const seq=this.generation,alive=()=>this.generation===seq&&this.isConnected;
-    let sec=this.detail?3:([5,10,30,60].includes(this.cfg.seconds)?this.cfg.seconds:10);
+    const started=performance.now();const sec=this.detail?1:pollSeconds(this.cfg.seconds);
     if(this.spCtx.role===0&&this.guestView){await this.guestView(seq);return;}
     if(!this.cfg.key||![1,2].includes(this.spCtx.role)){
       this.error=lang(this.spCtx)(this.cfg.key?'登录后查看':'请配置小部件',this.cfg.key?'Sign in':'Configure widget');return;
@@ -63,7 +64,7 @@ export const live=Base=>class extends Base{
       if(!alive())return;
       this.latency=Math.round(performance.now()-before);this.v={...v,at:Date.now()};this.error='';this.fails=0;
       record(this,this.v);
-      if(!this.detail&&this.cfg.adaptive!==false&&!v.down&&!v.up&&this.history.length>=4&&this.history.slice(-4).every(a=>!a.up&&!a.down))sec=Math.min(60,sec*2);
+
       const load=async(k,ttl,fn)=>{
         if(!force&&this.due[k]>Date.now())return;
         try{
@@ -78,7 +79,7 @@ export const live=Base=>class extends Base{
       };
       await Promise.all([load('system',60,()=>call('GetSystemInfo')),this.more(call,load,alive)]);
     }catch(e){if(alive()){this.error=message(e,english(this.spCtx));this.fails++;}}
-    finally{if(alive()){this.busy=false;if(!document.hidden)sample(this);this.afterSample?.();this.timer=this.spCtx.api.timer.setTimeout(()=>this.poll(),Math.min(120,sec*2**Math.min(6,this.fails))*1000);}}
+    finally{if(alive()){this.busy=false;if(!document.hidden)sample(this);this.afterSample?.();this.timer=this.spCtx.api.timer.setTimeout(()=>this.poll(),this.fails?Math.min(120,sec*2**Math.min(6,this.fails))*1000:Math.max(150,sec*1000-(performance.now()-started)));}}
   }
 };
 

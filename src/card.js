@@ -61,7 +61,7 @@ export function card(o,c,s,action){
   const mounts=c.mount!==false?html`<span class="extra">${l('挂载','Mounts')} <b>${m?mounted+'/'+m.length:'—'}</b></span>`:'';
   const tasks=c.tasks!==false&&o.count?html`<div class="tileRow taskLine"><small>${l('任务','Tasks')}</small><b>↓ ${o.count[1]||0} · ↑ ${o.count[2]||0} · ⧉ ${o.count[6]||0}</b></div>`:'';
   const usage=x=>html`<div class="quota"><div class="tileRow">${c.rings?html`<i class="ring" style="background:conic-gradient(${x.color} ${x.pct||0}%,var(--line) 0)"></i>`:html`<span class="dot" style="background:${x.color}"></span>`}<span class="cut" style="flex:1">${x.display}</span>${large&&x.total?html`<small>${l('剩余','Free')} ${['GB','TB'].includes(c.unit)?(x.free/1024**(c.unit==='GB'?3:4)).toFixed(1)+' '+c.unit:bytes(x.free)}</small>`:''}<b class=${x.pct>=x.threshold?'warn':''}>${x.pct==null?'—':x.pct+'%'}</b></div><div class="track"><i style="width:${x.pct||0}%;background:${x.color}"></i></div></div>`;
-  const sys=v?html`<div class="tileRow"><b>CPU ${v.cpu.toFixed(1)}%</b><b>${bytes(v.mem*1024)}</b></div>`:'';
+  const sys=v?html`<div class="tileRow"><b>CPU ${v.cpu.toFixed(2)}%</b><b>${bytes(v.mem*1024)}</b></div>`:'';
   const space=c.capacity!==false&&mode==='space'&&disks.length&&!wide;
   const base=html`<div class="base"><span>${l('云盘','Drives')} <b>${o.clouds?.length??'—'}</b></span>${mounts}</div>`;
   const file=o.reading?.[(o.rotation||0)%(o.reading?.length||1)];

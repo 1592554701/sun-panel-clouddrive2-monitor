@@ -18,7 +18,7 @@ export function pool(ctx,key,base,invoke){
     const item={pending:true,until:now+13000};
     item.promise=invoke(method,arg).then(data=>{
       item.pending=false;
-      const ttl=({GetSpaceInfo:60000,GetMountPoints:10000,GetAllCloudApis:25000,GetSystemInfo:15000,GetAllTasksCount:2200,GetRunningInfo:1500})[method]||0;
+      const ttl=({GetSpaceInfo:60000,GetMountPoints:10000,GetAllCloudApis:25000,GetSystemInfo:15000,GetAllTasksCount:2200,GetRunningInfo:250})[method]||0;
       item.until=Date.now()+ttl;
       if(!ttl&&inflight.get(id)===item)inflight.delete(id);
       return data;
@@ -26,6 +26,25 @@ export function pool(ctx,key,base,invoke){
     inflight.set(id,item);
     return item.promise;
   };
+}
+export const pollSeconds=n=>Number.isInteger(n)&&n>=1&&n<=60?n:2;
+// Keep raw samples for the chart and session totals. Break at gaps and restarts.
+export function recentRates(rows){
+  const end=rows.at(-1);
+  if(!end)return null;
+  let start=rows.length-1;
+  while(start>0){
+    const a=rows[start-1],b=rows[start];
+    if(b.gap||b.uptime<a.uptime||end.at-a.at>=5000||b.at-a.at>2200)break;
+    start--;
+  }
+  const samples=rows.slice(start);
+  const result={};
+  for(const k of ['down','up']){
+    const values=samples.map(x=>x[k]);
+    result[k]={avg:values.reduce((a,b)=>a+b,0)/values.length,peak:Math.max(...values)};
+  }
+  return result;
 }
 export function totals(rows,maxGap=65000){
   const result={seconds:0,down:0,up:0,maxDown:0,maxUp:0};
@@ -47,7 +66,7 @@ export function record(o,v){
   for(const key of ['seconds','down','up'])s[key]+=delta[key];
   s.maxDown=Math.max(s.maxDown,v.down);s.maxUp=Math.max(s.maxUp,v.up);
   o.session=s;
-  o.history=[...o.history.filter(a=>v.at-a.at<=3600000).slice(-1200),{...v,gap:!!expired}];
+  o.history=[...o.history.filter(a=>v.at-a.at<=3600000).slice(-3600),{...v,gap:!!expired}];
 }
 export function health(old,rows,now=Date.now()){
   const bad=rows.filter(r=>!r[9]).length;

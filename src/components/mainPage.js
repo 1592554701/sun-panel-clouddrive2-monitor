@@ -1,5 +1,5 @@
 import {historical,eventsView,media,badge,score} from '../v2.js';
-import {capacity,arrange,totals} from '../monitor.js';
+import {capacity,arrange,totals,recentRates} from '../monitor.js';
 import {SunPanelPageElement} from '@sun-panel/micro-app';
 import {html,css} from 'lit';
 import {speed,bytes,matchQps,list,str,volumes,spaces,address,endpoint,connect,message,read} from '../client.js';
@@ -89,9 +89,11 @@ export class MainPage extends live(SunPanelPageElement){
   overview(){
     const v=this.v,l=this.l,m=this.m,c=this.count;
     const h=this.history.filter(x=>v.at-x.at<=this.range*1000);
+    const recent=recentRates(h);
     const max=Math.max(...h.flatMap(x=>[x.down,x.up]),0);
     const stats=[[l('云盘','Drives'),this.clouds?.length,1],[l('已挂载','Mounted'),m?m.filter(x=>x[9]).length+'/'+m.length:null,2],[l('下载任务','Downloads'),c?c[1]||0:null,3],[l('上传任务','Uploads'),c?c[2]||0:null,3,1],[l('复制任务','Copies'),c?c[6]||0:null,3,2]];
-    return html`<div class="grid">${[['↓ '+l('下载速度','Download'),speed(v.down),'blue'],['↑ '+l('上传速度','Upload'),speed(v.up),'ok'],['CPU',decimal(v.cpu)+' %',''],[l('内存占用','Memory'),bytes(v.mem*1024),'']].map(([name,value,cls])=>html`<div class="tile"><span class=${cls}>${name}</span><b class="num">${value.split(' ')[0]}</b> <small>${value.split(' ')[1]}</small></div>`)}</div>
+    return html`<div class="grid">${[['↓ '+l('下载速度','Download'),speed(v.down),'blue'],['↑ '+l('上传速度','Upload'),speed(v.up),'ok'],['CPU',v.cpu.toFixed(2)+' %',''],[l('内存占用','Memory'),bytes(v.mem*1024),'']].map(([name,value,cls])=>html`<div class="tile"><span class=${cls}>${name}</span><b class="num">${value.split(' ')[0]}</b> <small>${value.split(' ')[1]}</small></div>`)}</div>
+  ${recent?html`<div class="split wrap mut" style="margin-top:6px;font-size:12px"><span>${l('近 5 秒均速','5s avg')} ↓ ${speed(recent.down.avg)} ↑ ${speed(recent.up.avg)}</span><span>${l('近 5 秒峰值','5s peak')} ↓ ${speed(recent.down.peak)} ↑ ${speed(recent.up.peak)}</span></div>`:''}
   <div class="plot"><div class="split wrap"><b>${l('传输速度','Transfer rates')}</b><div class="row"><small class="blue">● ${l('下载','Down')}</small><small class="ok">● ${l('上传','Up')}</small>
   <select aria-label="Range" @change=${e=>{this.range=+e.target.value;}}>${[60,120,300,1800,3600].map(n=>html`<option value=${n} ?selected=${this.range===n}>${n===3600?'1 h':n/60+' min'}</option>`)}</select></div></div>
   <div class="canvas">${graph(h)}</div><div class="split"><small>${time(h[0]?.at||v.at)}</small><small>${l('峰值','Peak')} ${speed(max)}</small><small>${time(v.at)}</small></div></div>

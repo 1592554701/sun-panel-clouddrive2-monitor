@@ -1,5 +1,5 @@
 import {html} from 'lit';
-export const version='1.0.0';
+export const version='1.0.1';
 export function media(path){
   const file=path.split(/[\\/]/).pop()||'',ext=file.split('.').pop().toLowerCase();
   const type=/^(mkv|mp4|m4v|ts|m2ts|avi|iso|mov|webm)$/.test(ext)?'▶':/^(mp3|flac|wav|aac|m4a|opus)$/.test(ext)?'♫':/^(jpg|png|gif|webp|jpeg|heic)$/.test(ext)?'▧':/^(ass|srt|vtt|sub)$/.test(ext)?'CC':'◇';

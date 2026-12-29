@@ -184,3 +184,16 @@ test('merge repeated faults and record recovery',()=>{
  for(const t of [10000,20000,30000])sample(o,t);
  assert.equal(o.events.length,1);o.error=null;o.v={};sample(o,40000);assert.equal(o.events[0].seconds,30);
 });
+
+import {pollSeconds,recentRates} from './src/monitor.js';
+test('home polling supports every whole second from 1 to 60',()=>{
+ for(let i=1;i<=60;i++)assert.equal(pollSeconds(i),i);
+ for(const x of [0,61,undefined,1.5])assert.equal(pollSeconds(x),2);
+});
+test('short bursts remain visible for five seconds without changing live values',()=>{
+ const h=[999,400,0,0,0,0].map((down,i)=>({down,up:2*i,at:i*1000,uptime:i}));
+ assert.deepEqual(recentRates(h),{down:{avg:80,peak:400},up:{avg:6,peak:10}});
+ assert.equal(h.at(-1).down,0);
+ h.at(-1).gap=true;
+ assert.equal(recentRates(h).down.peak,0);
+});
